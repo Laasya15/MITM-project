@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="results-header">
+    <a href="{{ url_for('index') }}" class="back-link">← Back to Settings</a>
+    <h2>📈 Training Results</h2>
+    <span class="sample-badge">Sample: {{ sample_size_label }}</span>
+</div>
+
+<div class="metrics-row">
+    <div class="metric-card">
+        <span class="metric-label">Total Samples</span>
+        <span class="metric-value">{{ total_samples | int }}</span>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Attack</span>
+        <span class="metric-value">{{ attack_count | int }}</span>
+    </div>
+    <div class="metric-card">
+        <span class="metric-label">Normal</span>
+        <span class="metric-value">{{ normal_count | int }}</span>
+    </div>
+</div>
+
+<div class="metrics-comparison-section">
+    <h3>Numeric Comparison Table (Exact Values)</h3>
+    <p class="section-desc">Full metrics comparison with exact numeric values per model.</p>
+    <div class="table-scroll-wrap">
+    <table class="metrics-comparison-table">
+        <thead>
+            <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>False Positive Rate</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in metrics_comparison_table %}
+            <tr>
+                <td>{{ row.model }}</td>
+                <td>{{ "%.2f"|format(row.accuracy) }}%</td>
+                <td>{{ row.precision }}%</td>
+                <td>{{ row.recall }}%</td>
+                <td>{{ row.f1_score }}%</td>
+                <td>{{ row.fpr }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="models-section">
+    <div class="model-card">
+        <h3>🌲 Random Forest</h3>
+        <div class="classification-report">
+            <div class="report-header">Classification Report:</div>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>precision</th>
+                        <th>recall</th>
+                        <th>f1-score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Normal (0)</td>
+                        <td>{{ rf_report_data.normal.precision }}</td>
+                        <td>{{ rf_report_data.normal.recall }}</td>
+                        <td>{{ rf_report_data.normal.f1 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Attack (1)</td>
+                        <td>{{ rf_report_data.attack.precision }}</td>
+                        <td>{{ rf_report_data.attack.recall }}</td>
+                        <td>{{ rf_report_data.attack.f1 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="report-footer">
+                <div class="accuracy-row">
+                    <span>Accuracy</span>
+                    <span>{{ rf_report_data.accuracy }}</span>
+                </div>
+                <div class="model-accuracy">
+                    Random Forest Accuracy: {{ "%.2f"|format(rf_acc) }}%
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="model-card">
+        <h3>⚡ XGBoost</h3>
+        <div class="classification-report">
+            <div class="report-header">XGBOOST Classification Report:</div>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>precision</th>
+                        <th>recall</th>
+                        <th>f1-score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Normal (0)</td>
+                        <td>{{ xgb_report_data.normal.precision }}</td>
+                        <td>{{ xgb_report_data.normal.recall }}</td>
+                        <td>{{ xgb_report_data.normal.f1 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Attack (1)</td>
+                        <td>{{ xgb_report_data.attack.precision }}</td>
+                        <td>{{ xgb_report_data.attack.recall }}</td>
+                        <td>{{ xgb_report_data.attack.f1 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="report-footer">
+                <div class="accuracy-row">
+                    <span>Accuracy</span>
+                    <span>{{ xgb_report_data.accuracy }}</span>
+                </div>
+                <div class="model-accuracy">
+                    XGBoost Accuracy: {{ "%.2f"|format(xgb_acc) }}%
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="charts-section">
+    <div class="chart-card">
+        <h3>Random Forest Confusion Matrix</h3>
+        <img src="data:image/png;base64,{{ rf_cm_img }}" alt="Random Forest Confusion Matrix" class="chart-img">
+    </div>
+    <div class="chart-card">
+        <h3>XGBoost Confusion Matrix</h3>
+        <img src="data:image/png;base64,{{ xgb_cm_img }}" alt="XGBoost Confusion Matrix" class="chart-img">
+    </div>
+</div>
+
+<div class="charts-row">
+    <div class="chart-card">
+        <h3>Model Accuracy Comparison</h3>
+        <img src="data:image/png;base64,{{ bar_img }}" alt="Model Comparison" class="chart-img">
+    </div>
+    <div class="chart-card">
+        <h3>Traffic Distribution</h3>
+        <img src="data:image/png;base64,{{ pie_img }}" alt="Traffic Distribution" class="chart-img">
+    </div>
+</div>
+
+<div class="charts-row">
+    <div class="chart-card">
+        <h3>Feature Correlation Heatmap</h3>
+        <img src="data:image/png;base64,{{ corr_img }}" alt="Feature Correlation Heatmap" class="chart-img">
+    </div>
+    <div class="chart-card">
+        <h3>Result Analysis: Precision, Recall & F1-Score</h3>
+        <p class="chart-desc">Generated automatically after each training run.</p>
+        <img src="data:image/png;base64,{{ analysis_img }}" alt="Result Analysis" class="chart-img">
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-header {
+        margin-bottom: 2rem;
+    }
+    .back-link {
+        display: inline-block;
+        color: #38bdf8;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+    .back-link:hover {
+        text-decoration: underline;
+    }
+    .results-header h2 {
+        font-size: 1.5rem;
+        color: #f1f5f9;
+    }
+    .sample-badge {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        border-radius: 6px;
+        color: #38bdf8;
+        font-size: 0.875rem;
+    }
+    .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .metric-card {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 10px;
+        padding: 1.25rem;
+        text-align: center;
+    }
+    .metric-label {
+        display: block;
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+    .metric-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #f1f5f9;
+    }
+    .metrics-comparison-section {
+        margin-bottom: 2rem;
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+    .metrics-comparison-section h3 {
+        font-size: 1.1rem;
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+    }
+    .metrics-comparison-section .section-desc {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+    .table-scroll-wrap {
+        overflow-x: auto;
+    }
+    .metrics-comparison-table {
+        width: 100%;
+        min-width: 520px;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+    .metrics-comparison-table thead {
+        border-bottom: 2px solid rgba(56, 189, 248, 0.5);
+    }
+    .metrics-comparison-table th {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        color: #38bdf8;
+        font-weight: 600;
+    }
+    .metrics-comparison-table td {
+        padding: 0.75rem 1rem;
+        color: #e2e8f0;
+    }
+    .metrics-comparison-table tbody tr:nth-child(even) {
+        background: rgba(15, 23, 42, 0.5);
+    }
+    .chart-desc {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin: -0.5rem 0 1rem 0;
+    }
+    .models-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+        .metrics-row { grid-template-columns: 1fr; }
+        .models-section { grid-template-columns: 1fr; }
+        .charts-section { grid-template-columns: 1fr; }
+        .charts-row { grid-template-columns: 1fr; }
+    }
+    .model-card {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+    .model-card h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+        color: #f1f5f9;
+    }
+    .classification-report {
+        background: #0f172a;
+        padding: 1.25rem;
+        border-radius: 8px;
+    }
+    .report-header {
+        color: #f1f5f9;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+    .report-table thead {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .report-table th {
+        text-align: left;
+        padding: 0.5rem 0.75rem;
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+    .report-table td {
+        padding: 0.5rem 0.75rem;
+        color: #94a3b8;
+    }
+    .report-table tbody tr:first-child td {
+        padding-top: 0.75rem;
+    }
+    .report-footer {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .accuracy-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+    .model-accuracy {
+        color: #22c55e;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-top: 0.5rem;
+    }
+    .charts-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .charts-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .chart-card {
+        background: rgba(30, 41, 59, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+    .chart-card.full-width {
+        grid-column: 1 / -1;
+    }
+    .chart-card h3 {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        color: #f1f5f9;
+    }
+    .chart-img {
+        width: 100%;
+        max-width: 500px;
+        height: auto;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
